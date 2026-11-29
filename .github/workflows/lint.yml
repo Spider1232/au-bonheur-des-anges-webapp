@@ -1,0 +1,28 @@
+name: Controleer HTML & JS
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Node.js instellen
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: HTML valideren met HTMLHint
+        run: npx htmlhint "*.html"
+
+      - name: JavaScript in HTML controleren met ESLint
+        run: |
+          npm install --no-save eslint eslint-plugin-html
+          npx eslint --plugin html --rule '{"no-undef": "off", "no-unused-vars": "warn"}' "*.html"
