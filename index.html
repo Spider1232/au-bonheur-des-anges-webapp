@@ -710,7 +710,7 @@
                 <div>
                     <label class="block text-xs font-semibold opacity-80 mb-1">Remplacer la photo (Optionnel)</label>
                     <input type="file" id="modalIdeaPhoto" accept="image/*" class="w-full glass-input rounded-xl px-3 py-2 text-xs cursor-pointer">
-                    <img id="modalIdeaPhotoPreview" class="mt-2 max-h-32 rounded-xl object-contain hidden" src="" alt="Aperçu">
+                    <img id="modalIdeaPhotoPreview" class="mt-2 max-h-32 rounded-xl object-contain hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Aperçu">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="document.getElementById('editIdeaModal').classList.add('hidden')" class="px-4 py-2 rounded-xl glass-card text-xs font-semibold cursor-pointer">Annuler</button>
@@ -721,7 +721,7 @@
     </div>
 
     <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4" onclick="closeLightbox()">
-        <img id="lightboxImage" class="max-w-full max-h-[85vh] rounded-xl object-contain shadow-2xl" src="" alt="Agrandissement">
+        <img id="lightboxImage" class="max-w-full max-h-[85vh] rounded-xl object-contain shadow-2xl" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Agrandissement">
     </div>
 
     <div id="toastNotification" class="fixed bottom-20 right-5 z-50 bg-emerald-600 text-white font-semibold text-xs px-4 py-3 rounded-xl shadow-xl hidden transition-all">
@@ -1721,7 +1721,7 @@ const firebaseConfig = {
                     preview.src = modalSelectedIdeaImage;
                     preview.classList.remove('hidden');
                 } else {
-                    preview.src = '';
+                    preview.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
                     preview.classList.add('hidden');
                 }
                 document.getElementById('modalIdeaPhoto').value = '';
