@@ -17,12 +17,14 @@ jobs:
       - name: Node.js instellen
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+          cache: 'npm'
 
       - name: HTML valideren met HTMLHint
         run: npx htmlhint "*.html"
 
+      - name: ESLint en HTML-plugin installeren
+        run: npm ci || npm install --no-save eslint eslint-plugin-html
+
       - name: JavaScript in HTML controleren met ESLint
-        run: |
-          npm install --no-save eslint eslint-plugin-html
-          npx eslint --plugin html --rule '{"no-undef": "off", "no-unused-vars": "warn"}' "*.html"
+        run: npx eslint "*.html"
