@@ -216,7 +216,7 @@
                 <img src="logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover border-2 border-white/60 shadow-md md:hidden" onerror="this.style.display='none'">
                 <div>
                     <h2 class="text-xl font-bold text-[#8e44ad]">Au Bonheur Des Anges - Photo Design Estelle</h2>
-                    <p class="text-xs opacity-75">le Commande de 2026</p>
+                    <p class="text-xs opacity-75">Commandes de 2026</p>
                 </div>
             </div>
 
@@ -273,7 +273,7 @@
                                     <i class="fa-solid fa-plus"></i> + Ajouter un produit
                                 </button>
                             </div>
-                            
+
                             <div id="orderProductRowsContainer" class="space-y-3">
                                 <!-- Dynamische rijen komen hier -->
                             </div>
@@ -282,7 +282,7 @@
                         <div class="glass-card p-4 rounded-xl border border-dashed border-[#8e44ad]/30 bg-purple-900/5 space-y-3">
                             <div class="flex items-center gap-3">
                                 <input type="checkbox" id="hasSteungeld" class="w-5 h-5 accent-[#8e44ad] rounded cursor-pointer" onchange="toggleSteungeldInput(); calculateTotal();">
-                                <label for="hasSteungeld" class="text-sm font-semibold cursor-pointer opacity-90">Soutien au projet / Blauwe kruis</label>
+                                <label for="hasSteungeld" class="text-sm font-semibold cursor-pointer opacity-90">Soutien au projet</label>
                             </div>
                             <div id="steungeldWrapper" style="display: none;">
                                 <label class="block text-xs font-semibold opacity-80 mb-1">Montant du soutien (€)</label>
@@ -352,11 +352,20 @@
         <section id="list-section" class="dashboard-section space-y-6 hidden">
             <div class="glass-card p-6" id="pdfContent">
                 <div class="flex flex-wrap justify-between items-center gap-4 mb-6 pb-4 border-b border-purple-900/10">
-                    <div class="flex items-center gap-2 flex-1 max-w-md">
-                        <div class="relative w-full">
+                    <div class="flex items-center gap-2 flex-1 max-w-2xl flex-wrap">
+                        <div class="relative flex-1 min-w-[180px]">
                             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 opacity-50 text-sm"></i>
                             <input type="text" id="searchInput" onkeyup="filterItems()" class="w-full glass-input pl-10 pr-4 py-2 rounded-xl text-sm" placeholder="Rechercher nom, adresse, produit...">
                         </div>
+                        <select id="statusFilter" onchange="filterItems()" class="glass-input px-3 py-2 rounded-xl text-xs cursor-pointer">
+                            <option value="all">Toutes les commandes</option>
+                            <option value="paid">Payé</option>
+                            <option value="unpaid">Non payé</option>
+                            <option value="ready">Prêt</option>
+                            <option value="notready">En cours</option>
+                            <option value="preorder">Pré-commande</option>
+                            <option value="normal">Commande normale</option>
+                        </select>
                     </div>
                     <!-- BACKUP, IMPORT & PDF KNOPPEN -->
                     <div class="flex items-center gap-2 flex-wrap">
@@ -375,6 +384,21 @@
 
                 <div class="space-y-6">
                     <div id="loadingText" class="text-center py-8 opacity-60 text-sm">Récupération des données...</div>
+
+                    <!-- BULKBALK -->
+                    <div id="bulkBar" class="hidden glass-card p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <label class="flex items-center gap-2 font-semibold cursor-pointer">
+                            <input type="checkbox" id="selectAllOrders" class="w-4 h-4 accent-[#8e44ad] cursor-pointer" onchange="toggleSelectAll(this.checked)">
+                            Tout sélectionner (<span id="selectedCount">0</span> sélectionnée(s))
+                        </label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="bulkSetStatus('betaald', true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Marquer payé</button>
+                            <button type="button" onclick="bulkSetStatus('betaald', false)" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold cursor-pointer">Non payé</button>
+                            <button type="button" onclick="bulkSetStatus('pret', true)" class="px-3 py-1.5 rounded-lg bg-[#8e44ad] hover:bg-[#7d3c98] text-white font-bold cursor-pointer">Marquer prêt</button>
+                            <button type="button" onclick="bulkSetStatus('pret', false)" class="px-3 py-1.5 rounded-lg bg-gray-500 hover:bg-gray-600 text-white font-bold cursor-pointer">En cours</button>
+                            <button type="button" onclick="clearSelection()" class="px-3 py-1.5 rounded-lg glass-card font-semibold cursor-pointer">Désélectionner</button>
+                        </div>
+                    </div>
 
                     <div id="preorderSection" style="display:none;" class="space-y-3">
                         <div class="text-xs font-bold uppercase tracking-wider text-[#8e44ad] pb-1 border-b border-[#8e44ad]/30 flex items-center gap-2">
@@ -576,7 +600,7 @@
         </button>
     </nav>
 
-    <!-- MODAL EDIT/BEWERK BESTELLING -->
+    <!-- MODAL EDIT BESTELLING -->
     <div id="editModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="modal-white-card p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-4">
             <div class="flex justify-between items-center pb-3 border-b border-purple-900/10">
@@ -690,7 +714,7 @@
         </div>
     </div>
 
-    <!-- MODAL EDIT/BEWERK IDÉE -->
+    <!-- MODAL EDIT IDÉE -->
     <div id="editIdeaModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="modal-white-card p-6 max-w-lg w-full space-y-4">
             <div class="flex justify-between items-center pb-3 border-b border-purple-900/10">
@@ -733,27 +757,30 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getDatabase, ref, push, set, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-const firebaseConfig = {
-    apiKey: "AIzaSyAEH1mlBpf3wRKo6JB_vdVaC1Fz8je_TKk",
-    authDomain: "cloudstockage-b1580.firebaseapp.com",
-    databaseURL: "https://cloudstockage-b1580-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "cloudstockage-b1580",
-    storageBucket: "cloudstockage-b1580.firebasestorage.app",
-    messagingSenderId: "524333606775",
-    appId: "1:524333606775:web:1cf8d68cc363f6314b6372",
-    measurementId: "G-99NH19MZ57"
-};
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEH1mlBpf3wRKo6JB_vdVaC1Fz8je_TKk",
+            authDomain: "cloudstockage-b1580.firebaseapp.com",
+            databaseURL: "https://cloudstockage-b1580-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "cloudstockage-b1580",
+            storageBucket: "cloudstockage-b1580.firebasestorage.app",
+            messagingSenderId: "524333606775",
+            appId: "1:524333606775:web:1cf8d68cc363f6314b6372",
+            measurementId: "G-99NH19MZ57"
+        };
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        function escapeHTML(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
 
         let allOrders = [];
         let allProducts = {};
         let allIdeas = {};
-        let globalDatabaseSnapshot = null;
+        const selectedOrderIds = new Set();
 
-        // Helper om het exacte totaal van een bestelling (inclusief soutien) te berekenen
+        // Exact totaal van een bestelling (inclusief soutien)
         function getOrderGrandTotal(item) {
             const storedPrijs = parseFloat(item.prijs);
             if (storedPrijs > 0) return storedPrijs;
@@ -813,11 +840,11 @@ const firebaseConfig = {
         onValue(ref(db, 'activities'), (snapshot) => {
             const container = document.getElementById('activityLogContainer');
             if (!container) return;
-            
+
             if (snapshot.exists()) {
                 const data = snapshot.val();
                 const activities = Object.keys(data).map(k => ({ id: k, ...data[k] })).sort((a, b) => b.timestamp - a.timestamp);
-                
+
                 container.innerHTML = '';
                 activities.slice(0, 30).forEach(act => {
                     const div = document.createElement('div');
@@ -842,17 +869,11 @@ const firebaseConfig = {
             }
         };
 
-        onValue(ref(db), (snapshot) => {
-            if (snapshot.exists()) {
-                globalDatabaseSnapshot = snapshot.val();
-            }
-        });
-
         window.downloadBackup = async function() {
             try {
                 const snapshot = await get(ref(db));
-                const dataToBackup = snapshot.exists() ? snapshot.val() : globalDatabaseSnapshot;
-                
+                const dataToBackup = snapshot.exists() ? snapshot.val() : null;
+
                 if (!dataToBackup) {
                     alert("Aucune donnée à sauvegarder.");
                     return;
@@ -861,11 +882,11 @@ const firebaseConfig = {
                 const jsonString = JSON.stringify(dataToBackup, null, 2);
                 const blob = new Blob([jsonString], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
-                
+
                 const now = new Date();
                 const dateStr = now.toISOString().split('T')[0];
                 const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-');
-                
+
                 const a = document.createElement('a');
                 a.href = url;
                 a.download = `backup_au_bonheur_des_anges_${dateStr}_${timeStr}.json`;
@@ -923,25 +944,23 @@ const firebaseConfig = {
                 const img = new Image();
                 img.crossOrigin = "Anonymous";
                 img.onload = function() {
-                    const canvas = document.createElement("canvas");
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0);
-                    resolve(canvas.toDataURL("image/jpeg"));
+                    try {
+                        const canvas = document.createElement("canvas");
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        canvas.getContext("2d").drawImage(img, 0, 0);
+                        resolve(canvas.toDataURL("image/jpeg"));
+                    } catch (e) {
+                        resolve(""); // PDF gaat door zonder logo (bv. bij file://)
+                    }
                 };
-                img.onerror = function() { resolve(""); };
+                img.onerror = () => resolve("");
                 img.src = "logo.jpg";
             });
         }
 
         window.exportToPDF = async function() {
-            const currentQuery = document.getElementById("searchInput").value.toLowerCase();
-            const filteredOrders = allOrders.filter(item => 
-                (item.naam || '').toLowerCase().includes(currentQuery) ||
-                (item.adres || '').toLowerCase().includes(currentQuery) ||
-                (item.text || '').toLowerCase().includes(currentQuery)
-            );
+            const filteredOrders = getFilteredOrders(); // exporteert wat je op het scherm ziet
 
             const preorders = filteredOrders.filter(i => i.preorder);
             const normals = filteredOrders.filter(i => !i.preorder);
@@ -971,78 +990,49 @@ const firebaseConfig = {
                     <hr style="border: none; border-top: 1px solid #e2e8f0; margin-bottom: 25px;">
             `;
 
+            const buildTable = (list, title, headerGradient, zebraColor) => {
+                let html = `
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="background: ${headerGradient}; color: white; padding: 8px 14px; font-size: 12px; font-weight: bold; border-radius: 6px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">${title} (${list.length})</h3>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                            <thead>
+                                <tr style="background-color: #f7fafc; color: #4a5568; text-align: left; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 8px 10px;">Client & Adresse</th>
+                                    <th style="padding: 8px 10px;">Produits</th>
+                                    <th style="padding: 8px 10px;">Total (avec soutien)</th>
+                                    <th style="padding: 8px 10px;">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                list.forEach((item, index) => {
+                    const bgRow = index % 2 === 0 ? '#ffffff' : zebraColor;
+                    const soutien = item.hasSteungeld ? (parseFloat(item.steungeldBedrag) || 0) : 0;
+                    const total = getOrderGrandTotal(item).toFixed(2);
+                    let statuses = [];
+                    if (item.betaald) statuses.push('<span style="color: #27ae60; font-weight: bold;">Payé</span>');
+                    else statuses.push('<span style="color: #d97706;">Non payé</span>');
+                    if (item.pret) statuses.push('<span style="color: #8e44ad; font-weight: bold;">Prêt</span>');
+                    if (item.hasSteungeld && soutien > 0) statuses.push(`<span style="color: #6b46c1;">Soutien: €${soutien.toFixed(2)}</span>`);
+
+                    html += `
+                        <tr style="background-color: ${bgRow}; border-bottom: 1px solid #edf2f7;">
+                            <td style="padding: 8px 10px;"><strong>${escapeHTML(item.naam)}</strong>${item.adres ? '<br><span style="color:#718096; font-size: 10px;">' + escapeHTML(item.adres) + '</span>' : ''}</td>
+                            <td style="padding: 8px 10px; color: #2d3748;">${escapeHTML(item.text)}</td>
+                            <td style="padding: 8px 10px; font-weight: bold; color: #27ae60;">€${total}</td>
+                            <td style="padding: 8px 10px;">${statuses.join(' • ')}</td>
+                        </tr>
+                    `;
+                });
+                html += `</tbody></table></div>`;
+                return html;
+            };
+
             if (preorders.length > 0) {
-                pdfHtml += `
-                    <div style="margin-bottom: 25px;">
-                        <h3 style="background: linear-gradient(135deg, #9b51e0, #8e44ad); color: white; padding: 8px 14px; font-size: 12px; font-weight: bold; border-radius: 6px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Pré-commandes (${preorders.length})</h3>
-                        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
-                            <thead>
-                                <tr style="background-color: #f7fafc; color: #4a5568; text-align: left; border-bottom: 2px solid #e2e8f0;">
-                                    <th style="padding: 8px 10px;">Client & Adresse</th>
-                                    <th style="padding: 8px 10px;">Produits</th>
-                                    <th style="padding: 8px 10px;">Total (avec soutien)</th>
-                                    <th style="padding: 8px 10px;">Statut</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
-                preorders.forEach((item, index) => {
-                    const bgRow = index % 2 === 0 ? '#ffffff' : '#faf5ff';
-                    const soutien = item.hasSteungeld ? (parseFloat(item.steungeldBedrag) || 0) : 0;
-                    const total = getOrderGrandTotal(item).toFixed(2);
-                    let statuses = [];
-                    if (item.betaald) statuses.push('<span style="color: #27ae60; font-weight: bold;">Payé</span>'); 
-                    else statuses.push('<span style="color: #d97706;">Non payé</span>');
-                    if (item.pret) statuses.push('<span style="color: #8e44ad; font-weight: bold;">Prêt</span>');
-                    if (item.hasSteungeld && soutien > 0) statuses.push(`<span style="color: #6b46c1;">Soutien: €${soutien.toFixed(2)}</span>`);
-
-                    pdfHtml += `
-                        <tr style="background-color: ${bgRow}; border-bottom: 1px solid #edf2f7;">
-                            <td style="padding: 8px 10px;"><strong>${escapeHTML(item.naam)}</strong>${item.adres ? '<br><span style="color:#718096; font-size: 10px;">' + escapeHTML(item.adres) + '</span>' : ''}</td>
-                            <td style="padding: 8px 10px; color: #2d3748;">${escapeHTML(item.text)}</td>
-                            <td style="padding: 8px 10px; font-weight: bold; color: #27ae60;">€${total}</td>
-                            <td style="padding: 8px 10px;">${statuses.join(' • ')}</td>
-                        </tr>
-                    `;
-                });
-                pdfHtml += `</tbody></table></div>`;
+                pdfHtml += buildTable(preorders, 'Pré-commandes', 'linear-gradient(135deg, #9b51e0, #8e44ad)', '#faf5ff');
             }
-
             if (normals.length > 0) {
-                pdfHtml += `
-                    <div style="margin-bottom: 25px;">
-                        <h3 style="background: linear-gradient(135deg, #4a5568, #2d3748); color: white; padding: 8px 14px; font-size: 12px; font-weight: bold; border-radius: 6px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Commandes Normales (${normals.length})</h3>
-                        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
-                            <thead>
-                                <tr style="background-color: #f7fafc; color: #4a5568; text-align: left; border-bottom: 2px solid #e2e8f0;">
-                                    <th style="padding: 8px 10px;">Client & Adresse</th>
-                                    <th style="padding: 8px 10px;">Produits</th>
-                                    <th style="padding: 8px 10px;">Total (avec soutien)</th>
-                                    <th style="padding: 8px 10px;">Statut</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
-                normals.forEach((item, index) => {
-                    const bgRow = index % 2 === 0 ? '#ffffff' : '#f7fafc';
-                    const soutien = item.hasSteungeld ? (parseFloat(item.steungeldBedrag) || 0) : 0;
-                    const total = getOrderGrandTotal(item).toFixed(2);
-                    let statuses = [];
-                    if (item.betaald) statuses.push('<span style="color: #27ae60; font-weight: bold;">Payé</span>'); 
-                    else statuses.push('<span style="color: #d97706;">Non payé</span>');
-                    if (item.pret) statuses.push('<span style="color: #8e44ad; font-weight: bold;">Prêt</span>');
-                    if (item.hasSteungeld && soutien > 0) statuses.push(`<span style="color: #6b46c1;">Soutien: €${soutien.toFixed(2)}</span>`);
-
-                    pdfHtml += `
-                        <tr style="background-color: ${bgRow}; border-bottom: 1px solid #edf2f7;">
-                            <td style="padding: 8px 10px;"><strong>${escapeHTML(item.naam)}</strong>${item.adres ? '<br><span style="color:#718096; font-size: 10px;">' + escapeHTML(item.adres) + '</span>' : ''}</td>
-                            <td style="padding: 8px 10px; color: #2d3748;">${escapeHTML(item.text)}</td>
-                            <td style="padding: 8px 10px; font-weight: bold; color: #27ae60;">€${total}</td>
-                            <td style="padding: 8px 10px;">${statuses.join(' • ')}</td>
-                        </tr>
-                    `;
-                });
-                pdfHtml += `</tbody></table></div>`;
+                pdfHtml += buildTable(normals, 'Commandes Normales', 'linear-gradient(135deg, #4a5568, #2d3748)', '#f7fafc');
             }
 
             if (filteredOrders.length > 0) {
@@ -1097,7 +1087,7 @@ const firebaseConfig = {
             updateBrightness(savedBrightness);
 
             document.getElementById("datum").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-            
+
             addProductRow();
         });
 
@@ -1106,9 +1096,7 @@ const firebaseConfig = {
             const data = snapshot.val();
             allOrders = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })).reverse() : [];
             document.getElementById("statTotalOrders").textContent = allOrders.length;
-            const totalRevenue = allOrders.reduce((sum, item) => {
-                return sum + getOrderGrandTotal(item);
-            }, 0);
+            const totalRevenue = allOrders.reduce((sum, item) => sum + getOrderGrandTotal(item), 0);
             document.getElementById("statTotalRevenue").textContent = "€ " + totalRevenue.toFixed(2);
             filterItems();
             renderProductsTable();
@@ -1142,11 +1130,11 @@ const firebaseConfig = {
         window.addProductRow = function(selectedProduct = "", quantity = 1, unitPrice = "") {
             const container = document.getElementById("orderProductRowsContainer");
             const rowId = 'prod_row_' + Date.now() + Math.random().toString(36).substr(2, 5);
-            
+
             const div = document.createElement('div');
             div.className = "glass-card p-3 rounded-xl border border-purple-900/10 space-y-2 relative product-row";
             div.id = rowId;
-            
+
             div.innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                     <div class="sm:col-span-6">
@@ -1170,10 +1158,10 @@ const firebaseConfig = {
                     </div>
                 </div>
             `;
-            
+
             container.appendChild(div);
             updateAllProductDropdowns();
-            
+
             if (selectedProduct) {
                 const selectEl = div.querySelector('.product-select');
                 selectEl.value = selectedProduct;
@@ -1270,7 +1258,7 @@ const firebaseConfig = {
                 tr.innerHTML = `
                     <td class="p-3">${escapeHTML(prod.categorie || '')}</td>
                     <td class="p-3 font-semibold text-[#8e44ad]">
-                        ${escapeHTML(prod.naam || '')} 
+                        ${escapeHTML(prod.naam || '')}
                         ${isPreorder ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-[#8e44ad] font-bold">Pré-commande</span>' : ''}
                         <i class="fa-solid fa-pen text-[10px] opacity-50 ml-1"></i>
                     </td>
@@ -1278,12 +1266,12 @@ const firebaseConfig = {
                     <td class="p-3">
                         <span class="font-bold ${remainingStock <= 0 ? 'text-red-500' : 'text-emerald-500'}">
                             ${remainingStock} en stock
-                        </span> 
+                        </span>
                         <span class="opacity-75 text-[10px]"> (Initial: ${initialStock}, Vendu: ${orderedCount})</span>
                     </td>
                     <td class="p-3 text-right space-x-1" onclick="event.stopPropagation()">
                         <button type="button" onclick="editProduct('${id}')" class="px-2.5 py-1 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-xs font-bold cursor-pointer" title="Modifier"><i class="fa-solid fa-pen"></i> Modifier</button>
-                        <button type="button" onclick="deleteProduct('${id}', '${escapeHTML(prod.naam)}')" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold cursor-pointer" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" onclick="deleteProduct('${id}')" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold cursor-pointer" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1340,7 +1328,8 @@ const firebaseConfig = {
             }
         };
 
-        window.deleteProduct = function(id, name) {
+        window.deleteProduct = function(id) {
+            const name = allProducts[id]?.naam || '';
             if (confirm("Voulez-vous vraiment supprimer ce produit ?")) {
                 remove(ref(db, `products/${id}`)).then(() => {
                     showToast("Produit supprimé");
@@ -1397,18 +1386,18 @@ const firebaseConfig = {
             const text = textSummaryParts.join(', ');
             const totalPrijs = productsTotal + steungeldBedrag;
 
-            const orderData = { 
-                naam, 
-                adres, 
-                text, 
-                items, 
+            const orderData = {
+                naam,
+                adres,
+                text,
+                items,
                 aantal: items.reduce((s, i) => s + i.aantal, 0),
-                prijs: totalPrijs, 
-                hasSteungeld, 
-                steungeldBedrag, 
-                datum, 
-                betaald, 
-                preorder 
+                prijs: totalPrijs,
+                hasSteungeld,
+                steungeldBedrag,
+                datum,
+                betaald,
+                preorder
             };
 
             if (editId) {
@@ -1459,7 +1448,7 @@ const firebaseConfig = {
             document.getElementById("formSectionTitle").innerHTML = '<i class="fa-solid fa-plus-circle"></i> Nouvelle Commande';
             document.getElementById("steungeldWrapper").style.display = "none";
             document.getElementById("datum").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-            
+
             const container = document.getElementById("orderProductRowsContainer");
             if (container) {
                 container.innerHTML = "";
@@ -1475,18 +1464,41 @@ const firebaseConfig = {
             });
         };
 
-        window.filterItems = function() {
-            const query = document.getElementById("searchInput").value.toLowerCase();
-            const filtered = allOrders.filter(item => 
-                (item.naam || '').toLowerCase().includes(query) ||
-                (item.adres || '').toLowerCase().includes(query) ||
-                (item.text || '').toLowerCase().includes(query)
-            );
+        // ---------- FILTER & SELECTIE ----------
 
+        window.getFilteredOrders = function() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const status = document.getElementById("statusFilter").value;
+
+            return allOrders.filter(item => {
+                const matchesText =
+                    (item.naam || '').toLowerCase().includes(query) ||
+                    (item.adres || '').toLowerCase().includes(query) ||
+                    (item.text || '').toLowerCase().includes(query);
+                if (!matchesText) return false;
+
+                switch (status) {
+                    case 'paid':     return !!item.betaald;
+                    case 'unpaid':   return !item.betaald;
+                    case 'ready':    return !!item.pret;
+                    case 'notready': return !item.pret;
+                    case 'preorder': return !!item.preorder;
+                    case 'normal':   return !item.preorder;
+                    default:         return true;
+                }
+            });
+        };
+
+        window.filterItems = function() {
             const preorderList = document.getElementById("preorderList");
             const normalList = document.getElementById("normalList");
             if (!preorderList || !normalList) return;
 
+            // Verwijder selecties van bestellingen die niet meer bestaan
+            const existingIds = new Set(allOrders.map(o => o.id));
+            selectedOrderIds.forEach(id => { if (!existingIds.has(id)) selectedOrderIds.delete(id); });
+
+            const filtered = getFilteredOrders();
             preorderList.innerHTML = "";
             normalList.innerHTML = "";
 
@@ -1497,22 +1509,25 @@ const firebaseConfig = {
                 const isReady = !!item.pret;
                 const total = getOrderGrandTotal(item);
                 const soutien = item.hasSteungeld ? (parseFloat(item.steungeldBedrag) || 0) : 0;
+                const isChecked = selectedOrderIds.has(item.id) ? 'checked' : '';
 
                 const li = document.createElement("li");
                 li.className = "glass-card p-4 flex flex-wrap justify-between items-center gap-3 text-xs";
                 li.innerHTML = `
                     <div class="flex items-center gap-3">
-                        <input type="checkbox" class="order-checkbox w-4 h-4 accent-[#8e44ad] rounded cursor-pointer" data-id="${item.id}">
+                        <input type="checkbox" class="order-checkbox w-4 h-4 accent-[#8e44ad] rounded cursor-pointer" data-id="${item.id}" ${isChecked}
+                               onchange="toggleOrderSelection('${item.id}', this.checked)">
                         <div>
                             <strong>${escapeHTML(item.naam)}</strong> — <span class="text-[#8e44ad] font-medium">${escapeHTML(item.text)}</span> — <strong>€ ${total.toFixed(2)}</strong>
                             <br><span class="opacity-75">${escapeHTML(item.datum)} | ${escapeHTML(item.adres || 'Aucune adresse')}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        ${item.hasSteungeld && soutien > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-[#8e44ad]">Soutien: €${soutien.toFixed(2)}</span>` : ''}
+                        ${soutien > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-[#8e44ad]">Soutien: €${soutien.toFixed(2)}</span>` : ''}
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${item.betaald ? 'bg-emerald-500/20 text-emerald-600' : 'bg-amber-500/20 text-amber-600'}">
                             ${item.betaald ? 'Payé' : 'Non payé'}
                         </span>
+                        ${item.preorder ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-500/20 text-[#8e44ad]">Pré-commande</span>` : ''}
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${isReady ? 'bg-emerald-600 text-white shadow-sm' : 'bg-gray-500/20 text-gray-600'}">
                             ${isReady ? 'Prêt' : 'En cours'}
                         </span>
@@ -1520,7 +1535,7 @@ const firebaseConfig = {
                             <i class="fa-solid fa-check"></i> ${isReady ? 'Annuler prêt' : 'Prêt'}
                         </button>
                         <button type="button" onclick="editOrder('${item.id}')" class="p-1.5 bg-sky-500/20 text-sky-600 rounded-lg cursor-pointer" title="Modifier"><i class="fa-solid fa-pen"></i></button>
-                        <button type="button" onclick="deleteSingleOrder('${item.id}', '${escapeHTML(item.naam)}')" class="p-1.5 bg-red-500/20 text-red-600 rounded-lg cursor-pointer" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" onclick="deleteSingleOrder('${item.id}')" class="p-1.5 bg-red-500/20 text-red-600 rounded-lg cursor-pointer" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 `;
 
@@ -1539,6 +1554,65 @@ const firebaseConfig = {
             document.getElementById("normalSection").style.display = normCount > 0 ? "block" : "none";
             document.getElementById("emptyMessage").style.display = (preCount === 0 && normCount === 0) ? "block" : "none";
             document.getElementById("loadingText").style.display = "none";
+
+            updateBulkBarUI();
+        };
+
+        window.toggleOrderSelection = function(id, checked) {
+            if (checked) selectedOrderIds.add(id);
+            else selectedOrderIds.delete(id);
+            updateBulkBarUI();
+        };
+
+        window.toggleSelectAll = function(checked) {
+            getFilteredOrders().forEach(o => {
+                if (checked) selectedOrderIds.add(o.id);
+                else selectedOrderIds.delete(o.id);
+            });
+            filterItems(); // herteken zodat de vinkjes kloppen
+        };
+
+        window.clearSelection = function() {
+            selectedOrderIds.clear();
+            filterItems();
+        };
+
+        window.updateBulkBarUI = function() {
+            const visible = getFilteredOrders();
+            const selectedVisible = visible.filter(o => selectedOrderIds.has(o.id)).length;
+
+            document.getElementById("selectedCount").textContent = selectedOrderIds.size;
+
+            const selAll = document.getElementById("selectAllOrders");
+            selAll.checked = visible.length > 0 && selectedVisible === visible.length;
+            selAll.indeterminate = selectedVisible > 0 && selectedVisible < visible.length;
+
+            document.getElementById("bulkBar").classList.toggle("hidden", visible.length === 0);
+        };
+
+        window.bulkSetStatus = async function(field, value) {
+            const ids = [...selectedOrderIds];
+            if (ids.length === 0) {
+                showToast("Sélectionnez au moins une commande.");
+                return;
+            }
+
+            // Eén atomaire update voor alle geselecteerde bestellingen
+            const updates = {};
+            ids.forEach(id => { updates[`items/${id}/${field}`] = value; });
+
+            const label = field === 'betaald'
+                ? (value ? 'payée(s)' : 'non payée(s)')
+                : (value ? 'prête(s)' : 'en cours');
+
+            try {
+                await update(ref(db), updates);
+                await logActivity(`${ids.length} commande(s) marquée(s) ${label}`);
+                showToast(`${ids.length} commande(s) mise(s) à jour !`);
+                clearSelection();
+            } catch (err) {
+                alert("Erreur lors de la mise à jour : " + err.message);
+            }
         };
 
         window.editOrder = function(id) {
@@ -1568,11 +1642,12 @@ const firebaseConfig = {
             }
         };
 
-        window.deleteSingleOrder = function(id, clientName) {
+        window.deleteSingleOrder = function(id) {
+            const clientName = allOrders.find(o => o.id === id)?.naam || 'Client';
             if (confirm("Supprimer cette commande ?")) {
                 remove(ref(db, `items/${id}`)).then(() => {
                     showToast("Commande supprimée");
-                    logActivity(`Commande supprimée pour : ${clientName || 'Client'}`);
+                    logActivity(`Commande supprimée pour : ${clientName}`);
                 }).catch(err => alert("Erreur: " + err.message));
             }
         };
@@ -1638,7 +1713,9 @@ const firebaseConfig = {
                     const img = new Image(); img.onerror = reject;
                     img.onload = () => {
                         const max = 1000, scale = Math.min(1, max / Math.max(img.width, img.height));
-                        const canvas = document.createElement('canvas'); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
                         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
                         resolve(canvas.toDataURL('image/jpeg', 0.72));
                     };
@@ -1654,7 +1731,7 @@ const firebaseConfig = {
             const description = document.getElementById('ideaDescription').value.trim();
             if (!titre) return;
             const btn = e.currentTarget.querySelector('button[type="submit"]'); btn.disabled = true;
-            
+
             const newRef = push(ideasRef);
             set(newRef, { titre, description, image: selectedIdeaImage || '', createdAt: Date.now() }).then(() => {
                 e.currentTarget.reset(); selectedIdeaImage = '';
@@ -1668,39 +1745,39 @@ const firebaseConfig = {
             const container = document.getElementById('ideasContainer');
             if (!container) return;
             allIdeas = snapshot.val() || {};
-            const entries = Object.entries(allIdeas).sort((a,b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+            const entries = Object.entries(allIdeas).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
             if (!entries.length) { container.innerHTML = '<p class="text-center py-6 opacity-60 text-sm">Aucune idée enregistrée.</p>'; return; }
             container.innerHTML = '';
             entries.forEach(([id, idea]) => {
                 const card = document.createElement('article'); card.className = 'glass-card p-4 rounded-xl space-y-2';
                 const title = document.createElement('h4'); title.className = 'font-bold text-sm text-[#8e44ad]'; title.textContent = idea.titre || 'Sans titre'; card.appendChild(title);
                 if (idea.description) { const desc = document.createElement('p'); desc.className = 'text-xs opacity-80 whitespace-pre-wrap'; desc.textContent = idea.description; card.appendChild(desc); }
-                if (idea.image) { 
-                    const img = document.createElement('img'); img.src = idea.image; img.alt = idea.titre || 'Photo idée'; 
-                    img.className = 'max-h-48 rounded-xl object-contain cursor-zoom-in'; 
-                    img.addEventListener('click', () => { document.getElementById('lightboxImage').src = idea.image; document.getElementById('lightboxModal').classList.remove('hidden'); }); 
-                    card.appendChild(img); 
+                if (idea.image) {
+                    const img = document.createElement('img'); img.src = idea.image; img.alt = idea.titre || 'Photo idée';
+                    img.className = 'max-h-48 rounded-xl object-contain cursor-zoom-in';
+                    img.addEventListener('click', () => { document.getElementById('lightboxImage').src = idea.image; document.getElementById('lightboxModal').classList.remove('hidden'); });
+                    card.appendChild(img);
                 }
                 const btnContainer = document.createElement('div'); btnContainer.className = 'flex gap-2 pt-2';
-                
-                const editBtn = document.createElement('button'); editBtn.type = 'button'; 
-                editBtn.className = 'px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer'; 
-                editBtn.innerHTML = '<i class="fa-solid fa-pen mr-1"></i> Modifier'; 
+
+                const editBtn = document.createElement('button'); editBtn.type = 'button';
+                editBtn.className = 'px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer';
+                editBtn.innerHTML = '<i class="fa-solid fa-pen mr-1"></i> Modifier';
                 editBtn.addEventListener('click', () => openEditIdeaModal(id));
                 btnContainer.appendChild(editBtn);
 
-                const del = document.createElement('button'); del.type = 'button'; 
-                del.className = 'px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer'; 
-                del.innerHTML = '<i class="fa-solid fa-trash mr-1"></i> Supprimer'; 
-                del.addEventListener('click', async () => { 
-                    if (confirm('Supprimer cette idée ?')) { 
-                        try { 
-                            await remove(ref(db, `ideas/${id}`)); 
-                            showToast('Idée supprimée.'); 
-                            logActivity(`Idée supprimée : ${idea.titre}`); 
-                        } catch(err) { showToast('Suppression impossible.'); } 
-                    } 
-                }); 
+                const del = document.createElement('button'); del.type = 'button';
+                del.className = 'px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer';
+                del.innerHTML = '<i class="fa-solid fa-trash mr-1"></i> Supprimer';
+                del.addEventListener('click', async () => {
+                    if (confirm('Supprimer cette idée ?')) {
+                        try {
+                            await remove(ref(db, `ideas/${id}`));
+                            showToast('Idée supprimée.');
+                            logActivity(`Idée supprimée : ${idea.titre}`);
+                        } catch(err) { showToast('Suppression impossible.'); }
+                    }
+                });
                 btnContainer.appendChild(del);
 
                 card.appendChild(btnContainer);
@@ -1715,7 +1792,7 @@ const firebaseConfig = {
                 document.getElementById('modalIdeaTitre').value = idea.titre || '';
                 document.getElementById('modalIdeaDescription').value = idea.description || '';
                 modalSelectedIdeaImage = idea.image || '';
-                
+
                 const preview = document.getElementById('modalIdeaPhotoPreview');
                 if (modalSelectedIdeaImage) {
                     preview.src = modalSelectedIdeaImage;
