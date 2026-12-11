@@ -780,11 +780,9 @@
         let allIdeas = {};
         const selectedOrderIds = new Set();
 
-        // Exact totaal van een bestelling (inclusief soutien)
         function getOrderGrandTotal(item) {
             const storedPrijs = parseFloat(item.prijs);
             if (storedPrijs > 0) return storedPrijs;
-            // Fallback voor oude bestellingen zonder opgeslagen totaal
             const soutien = item.hasSteungeld ? (parseFloat(item.steungeldBedrag) || 0) : 0;
             const prodSum = (item.items || []).reduce(
                 (acc, it) => acc + ((parseFloat(it.aantal) || 1) * (parseFloat(it.prijs) || 0)), 0);
@@ -925,7 +923,7 @@
                     if (!confirm(`Ce fichier contient :\n${resume}\n\nLes données actuelles seront REMPLACÉES. Continuer ?`)) {
                         return;
                     }
-                    await downloadBackup(); // sauvegarde de sécurité avant l'import
+                    await downloadBackup();
                     await set(ref(db), importedData);
                     await logActivity("Restauration (Import) de la base de données effectuée");
                     showToast("Données importées avec succès !");
@@ -951,7 +949,7 @@
                         canvas.getContext("2d").drawImage(img, 0, 0);
                         resolve(canvas.toDataURL("image/jpeg"));
                     } catch (e) {
-                        resolve(""); // PDF gaat door zonder logo (bv. bij file://)
+                        resolve("");
                     }
                 };
                 img.onerror = () => resolve("");
@@ -960,7 +958,7 @@
         }
 
         window.exportToPDF = async function() {
-            const filteredOrders = getFilteredOrders(); // exporteert wat je op het scherm ziet
+            const filteredOrders = getFilteredOrders();
 
             const preorders = filteredOrders.filter(i => i.preorder);
             const normals = filteredOrders.filter(i => !i.preorder);
@@ -1110,35 +1108,107 @@
             updateAllProductDropdowns();
         });
 
-        window.updateAllProductDropdowns = function() {
-            const selects = document.querySelectorAll(".product-select");
-            selects.forEach(select => {
-                const currentValue = select.value;
-                select.innerHTML = '<option value="" data-price="">-- Choisir un produit --</option>';
-                for (const [id, prod] of Object.entries(allProducts)) {
-                    const opt = document.createElement("option");
-                    opt.value = prod.naam;
-                    opt.setAttribute("data-price", prod.prijs);
-                    const preTag = prod.isPreorder ? " [Pré-commande]" : "";
-                    opt.textContent = `${prod.naam}${preTag} (${prod.categorie}) - € ${parseFloat(prod.prijs).toFixed(2)}`;
-                    select.appendChild(opt);
-                }
-                select.value = currentValue;
+        function getMatchingProducts(query = "") {
+            const cleanQuery = query.trim().toLowerCase();
+            return Object.entries(allProducts).filter(([, prod]) => {
+                if (!cleanQuery) return true;
+                const preTag = prod.isPreorder ? " [Pré-commande]" : "";
+                const haystack = `${prod.naam || ""} ${prod.categorie || ""} ${preTag}`.toLowerCase();
+                return haystack.includes(cleanQuery);
             });
+        }
+
+        function populateProductSelect(select, query = "", selectedValue = "") {
+            if (!select) return;
+            const matches = getMatchingProducts(query);
+
+            select.innerHTML = "";
+
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.setAttribute("data-price", "");
+            defaultOpt.textContent = matches.length === 0 && query.trim() !== ""
+                ? "-- Aucun produit trouvé --"
+                : `-- Choisir un produit (${matches.length}) --`;
+            select.appendChild(defaultOpt);
+
+            matches.forEach(([, prod]) => {
+                const opt = document.createElement("option");
+                opt.value = prod.naam;
+                opt.setAttribute("data-price", prod.prijs);
+                const preTag = prod.isPreorder ? " [Pré-commande]" : "";
+                opt.textContent = `${prod.naam}${preTag} (${prod.categorie}) - € ${parseFloat(prod.prijs).toFixed(2)}`;
+                select.appendChild(opt);
+            });
+
+            if (selectedValue && matches.some(([, prod]) => prod.naam === selectedValue)) {
+                select.value = selectedValue;
+            } else {
+                select.value = "";
+            }
+        }
+
+        window.updateAllProductDropdowns = function() {
+            const rows = document.querySelectorAll(".product-row");
+            rows.forEach(row => {
+                const searchInput = row.querySelector(".product-search");
+                const select = row.querySelector(".product-select");
+                const query = searchInput ? searchInput.value : "";
+                const currentValue = select ? select.value : "";
+                populateProductSelect(select, query, currentValue);
+            });
+        };
+
+        window.filterProductDropdown = function(rowId) {
+            const row = document.getElementById(rowId);
+            if (!row) return;
+            const searchInput = row.querySelector(".product-search");
+            const select = row.querySelector(".product-select");
+            const clearBtn = row.querySelector(".product-search-clear");
+            if (!searchInput || !select) return;
+
+            const query = searchInput.value;
+            if (clearBtn) {
+                clearBtn.classList.toggle("hidden", query.trim() === "");
+            }
+
+            const previousValue = select.value;
+            populateProductSelect(select, query, previousValue);
+
+            const matches = getMatchingProducts(query);
+            if (query.trim() !== "" && matches.length === 1) {
+                select.value = matches[0][1].naam;
+                onProductRowChange(rowId);
+            }
+        };
+
+        window.clearProductSearch = function(rowId) {
+            const row = document.getElementById(rowId);
+            if (!row) return;
+            const searchInput = row.querySelector(".product-search");
+            if (!searchInput) return;
+            searchInput.value = "";
+            searchInput.focus();
+            filterProductDropdown(rowId);
         };
 
         window.addProductRow = function(selectedProduct = "", quantity = 1, unitPrice = "") {
             const container = document.getElementById("orderProductRowsContainer");
-            const rowId = 'prod_row_' + Date.now() + Math.random().toString(36).substr(2, 5);
+            const rowId = "prod_row_" + Date.now() + Math.random().toString(36).substr(2, 5);
 
-            const div = document.createElement('div');
+            const div = document.createElement("div");
             div.className = "glass-card p-3 rounded-xl border border-purple-900/10 space-y-2 relative product-row";
             div.id = rowId;
 
             div.innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-                    <div class="sm:col-span-6">
-                        <label class="block text-[11px] font-semibold opacity-80 mb-1">Produit *</label>
+                    <div class="sm:col-span-6 space-y-1.5">
+                        <label class="block text-[11px] font-semibold opacity-80">Produit *</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 opacity-50 text-[11px]"></i>
+                            <input type="text" class="w-full glass-input rounded-xl pl-8 pr-7 py-1.5 text-xs product-search" placeholder="Tapez pour filtrer..." oninput="filterProductDropdown('${rowId}')">
+                            <button type="button" onclick="clearProductSearch('${rowId}')" class="product-search-clear hidden absolute right-2 top-1.5 w-5 h-5 rounded-full hover:bg-purple-900/10 flex items-center justify-center text-xs opacity-70 hover:opacity-100 cursor-pointer" title="Effacer le filtre">&times;</button>
+                        </div>
                         <select class="w-full glass-input rounded-xl px-3 py-2 text-xs cursor-pointer product-select" required onchange="onProductRowChange('${rowId}')">
                             <option value="" data-price="">-- Choisir un produit --</option>
                         </select>
@@ -1160,11 +1230,11 @@
             `;
 
             container.appendChild(div);
-            updateAllProductDropdowns();
+            const selectEl = div.querySelector(".product-select");
+            populateProductSelect(selectEl, "", selectedProduct);
 
-            if (selectedProduct) {
-                const selectEl = div.querySelector('.product-select');
-                selectEl.value = selectedProduct;
+            if (selectedProduct && !unitPrice) {
+                onProductRowChange(rowId);
             }
             calculateTotal();
         };
@@ -1187,7 +1257,7 @@
             if (!row) return;
             const select = row.querySelector('.product-select');
             const selectedOpt = select.options[select.selectedIndex];
-            const price = selectedOpt.getAttribute("data-price");
+            const price = selectedOpt ? selectedOpt.getAttribute("data-price") : "";
             if (price) {
                 row.querySelector('.row-prijs').value = price;
                 calculateTotal();
@@ -1464,8 +1534,6 @@
             });
         };
 
-        // ---------- FILTER & SELECTIE ----------
-
         window.getFilteredOrders = function() {
             const query = document.getElementById("searchInput").value.toLowerCase();
             const status = document.getElementById("statusFilter").value;
@@ -1494,7 +1562,6 @@
             const normalList = document.getElementById("normalList");
             if (!preorderList || !normalList) return;
 
-            // Verwijder selecties van bestellingen die niet meer bestaan
             const existingIds = new Set(allOrders.map(o => o.id));
             selectedOrderIds.forEach(id => { if (!existingIds.has(id)) selectedOrderIds.delete(id); });
 
@@ -1569,7 +1636,7 @@
                 if (checked) selectedOrderIds.add(o.id);
                 else selectedOrderIds.delete(o.id);
             });
-            filterItems(); // herteken zodat de vinkjes kloppen
+            filterItems();
         };
 
         window.clearSelection = function() {
@@ -1597,7 +1664,6 @@
                 return;
             }
 
-            // Eén atomaire update voor alle geselecteerde bestellingen
             const updates = {};
             ids.forEach(id => { updates[`items/${id}/${field}`] = value; });
 
