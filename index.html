@@ -192,6 +192,10 @@
                     <i class="fa-solid fa-boxes-stacked text-lg w-6"></i>
                     <span>Liste Produits</span>
                 </button>
+                <button type="button" onclick="showSection('expenses-section')" id="nav-expenses-section" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm opacity-80 hover:bg-white/30 hover:text-[#8e44ad] transition-all cursor-pointer">
+                    <i class="fa-solid fa-receipt text-lg w-6"></i>
+                    <span>Coûts Annuels</span>
+                </button>
                 <button type="button" onclick="showSection('notebook-section')" id="nav-notebook-section" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm opacity-80 hover:bg-white/30 hover:text-[#8e44ad] transition-all cursor-pointer">
                     <i class="fa-solid fa-book text-lg w-6"></i>
                     <span>Mes Idées & Notes</span>
@@ -461,7 +465,65 @@
             </div>
         </section>
 
-        <!-- SECTIE 4: NOTEBOOK -->
+        <!-- SECTIE 4: COÛTS ANNUELS -->
+        <section id="expenses-section" class="dashboard-section space-y-6 hidden">
+            <div class="glass-card p-6 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-purple-900/10">
+                    <div>
+                        <h3 class="font-bold text-lg text-[#8e44ad] flex items-center gap-2">
+                            <i class="fa-solid fa-receipt"></i> Coûts Annuels
+                        </h3>
+                        <p class="text-xs opacity-75 mt-1">
+                            Total coûts (<span id="expenseSelectedYearLabel">2026</span>) :
+                            <strong id="statYearExpenses" class="text-red-500 text-sm ml-1">€ 0.00</strong>
+                        </p>
+                    </div>
+                    <select id="expenseYearFilter" onchange="renderExpenses()" class="glass-input px-3 py-2 rounded-xl text-xs font-bold text-[#8e44ad] cursor-pointer">
+                        <option value="2026" selected>Année 2026</option>
+                        <option value="2025">Année 2025</option>
+                        <option value="2027">Année 2027</option>
+                    </select>
+                </div>
+
+                <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end" onsubmit="handleExpenseSubmit(event)">
+                    <div class="sm:col-span-5">
+                        <label class="block text-xs font-semibold opacity-80 mb-1">Description *</label>
+                        <input type="text" id="expenseTitle" class="w-full glass-input rounded-xl px-3.5 py-2 text-xs" placeholder="ex: Papier sublimation..." required>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-semibold opacity-80 mb-1">Montant (€) *</label>
+                        <input type="number" step="0.01" min="0" id="expenseAmount" class="w-full glass-input rounded-xl px-3.5 py-2 text-xs" placeholder="0.00" required>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold opacity-80 mb-1">Date *</label>
+                        <input type="date" id="expenseDate" class="w-full glass-input rounded-xl px-3 py-2 text-xs cursor-pointer" required>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full py-2 px-3 rounded-xl bg-[#8e44ad] hover:bg-[#7d3c98] text-white text-xs font-bold shadow-sm cursor-pointer">
+                            + Ajouter
+                        </button>
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto rounded-xl border border-purple-900/10">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-purple-900/5 text-[#8e44ad] border-b border-purple-900/10 font-bold">
+                            <tr>
+                                <th class="p-3">Date</th>
+                                <th class="p-3">Description</th>
+                                <th class="p-3">Montant</th>
+                                <th class="p-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesTableBody" class="divide-y divide-purple-900/10">
+                            <tr><td colspan="4" class="p-4 text-center opacity-60">Aucune dépense enregistrée</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTIE 5: NOTEBOOK -->
         <section id="notebook-section" class="dashboard-section space-y-6 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 glass-card p-6">
@@ -498,7 +560,7 @@
             </div>
         </section>
 
-        <!-- SECTIE 5: RÉGLAGES STYLE -->
+        <!-- SECTIE 6: RÉGLAGES STYLE -->
         <section id="settings-section" class="dashboard-section space-y-6 hidden">
             <div class="glass-card p-6 max-w-xl mx-auto space-y-6">
                 <h3 class="font-bold uppercase tracking-wider text-sm text-[#8e44ad] pb-2 border-b border-purple-900/10 flex items-center gap-2">
@@ -549,7 +611,7 @@
             </div>
         </section>
 
-        <!-- SECTIE 6: INFO -->
+        <!-- SECTIE 7: INFO -->
         <section id="info-section" class="dashboard-section space-y-6 hidden">
             <div class="glass-card p-6 max-w-2xl mx-auto space-y-6 text-center">
                 <img src="logo.jpg" alt="Logo" class="w-24 h-24 rounded-full mx-auto border-2 border-white/60 shadow-lg object-cover" onerror="this.style.display='none'">
@@ -593,6 +655,10 @@
         <button type="button" onclick="showSection('pdf-section')" id="mob-nav-pdf-section" class="mob-nav-btn flex flex-col items-center p-2 opacity-70 text-xs font-semibold cursor-pointer">
             <i class="fa-solid fa-boxes-stacked text-base"></i>
             <span class="text-[10px]">Produits</span>
+        </button>
+        <button type="button" onclick="showSection('expenses-section')" id="mob-nav-expenses-section" class="mob-nav-btn flex flex-col items-center p-2 opacity-70 text-xs font-semibold cursor-pointer">
+            <i class="fa-solid fa-receipt text-base"></i>
+            <span class="text-[10px]">Coûts</span>
         </button>
         <button type="button" onclick="showSection('notebook-section')" id="mob-nav-notebook-section" class="mob-nav-btn flex flex-col items-center p-2 opacity-70 text-xs font-semibold cursor-pointer">
             <i class="fa-solid fa-book text-base"></i>
@@ -778,6 +844,7 @@
         let allOrders = [];
         let allProducts = {};
         let allIdeas = {};
+        let allExpenses = [];
         const selectedOrderIds = new Set();
 
         function getOrderGrandTotal(item) {
@@ -1084,7 +1151,10 @@
             document.getElementById("brightnessSlider").value = savedBrightness;
             updateBrightness(savedBrightness);
 
-            document.getElementById("datum").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            const todayStr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            document.getElementById("datum").value = todayStr;
+            const expDateInput = document.getElementById("expenseDate");
+            if (expDateInput) expDateInput.value = todayStr;
 
             addProductRow();
         });
@@ -1107,6 +1177,76 @@
             renderProductsTable();
             updateAllProductDropdowns();
         });
+
+        const expensesRef = ref(db, 'expenses');
+        onValue(expensesRef, (snapshot) => {
+            const data = snapshot.val();
+            allExpenses = data
+                ? Object.keys(data).map(key => ({ id: key, ...data[key] })).sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+                : [];
+            renderExpenses();
+        });
+
+        window.handleExpenseSubmit = function(e) {
+            e.preventDefault();
+            const title = document.getElementById("expenseTitle").value.trim();
+            const amount = parseFloat(document.getElementById("expenseAmount").value) || 0;
+            const date = document.getElementById("expenseDate").value;
+
+            if (!title || amount <= 0) return;
+
+            push(expensesRef, { title, amount, date }).then(() => {
+                showToast("Coût enregistré avec succès !");
+                logActivity(`Coût ajouté : ${title} (€ ${amount.toFixed(2)})`);
+                document.getElementById("expenseForm").reset();
+                document.getElementById("expenseDate").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            }).catch(err => alert("Erreur : " + err.message));
+        };
+
+        window.deleteExpense = function(id) {
+            const item = allExpenses.find(exp => exp.id === id);
+            if (confirm("Supprimer ce coût ?")) {
+                remove(ref(db, `expenses/${id}`)).then(() => {
+                    showToast("Coût supprimé");
+                    logActivity(`Coût supprimé : ${item?.title || ''}`);
+                }).catch(err => alert("Erreur : " + err.message));
+            }
+        };
+
+        window.renderExpenses = function() {
+            const yearSelect = document.getElementById("expenseYearFilter");
+            const tbody = document.getElementById("expensesTableBody");
+            if (!yearSelect || !tbody) return;
+
+            const selectedYear = yearSelect.value;
+            document.getElementById("expenseSelectedYearLabel").textContent = selectedYear;
+
+            const yearExpenses = allExpenses.filter(exp => (exp.date || '').startsWith(selectedYear));
+            const totalExpenses = yearExpenses.reduce((sum, exp) => sum + (parseFloat(exp.amount) || 0), 0);
+            document.getElementById("statYearExpenses").textContent = `€ ${totalExpenses.toFixed(2)}`;
+
+            if (yearExpenses.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center opacity-60">Aucune dépense enregistrée pour ${escapeHTML(selectedYear)}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = "";
+            yearExpenses.forEach(exp => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-purple-900/5 transition-all";
+                tr.innerHTML = `
+                    <td class="p-3 opacity-80">${escapeHTML(exp.date || '')}</td>
+                    <td class="p-3 font-semibold">${escapeHTML(exp.title || '')}</td>
+                    <td class="p-3 font-bold text-red-500">€ ${parseFloat(exp.amount || 0).toFixed(2)}</td>
+                    <td class="p-3 text-right">
+                        <button type="button" onclick="deleteExpense('${exp.id}')" class="p-1.5 bg-red-500/20 text-red-600 rounded-lg cursor-pointer" title="Supprimer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
 
         function getMatchingProducts(query = "") {
             const cleanQuery = query.trim().toLowerCase();
@@ -2007,7 +2147,8 @@
             const toast = document.getElementById("toastNotification");
             document.getElementById("toastText").textContent = msg;
             toast.classList.remove("hidden");
-            setTimeout(() => toast.classList.add("hidden"), 3500);
+            setTime
+			out(() => toast.classList.add("hidden"), 3500);
         };
 
         window.closeLightbox = () => document.getElementById("lightboxModal").classList.add("hidden");
